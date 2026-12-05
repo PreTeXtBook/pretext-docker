@@ -146,12 +146,15 @@ jobs:
     # actually *failing* should. The always() + explicit result checks are
     # needed because a custom `if:` replaces GitHub's default success/skip
     # gating rather than adding to it, and a skipped dependency is normally
-    # enough to auto-skip a dependent job too.
+    # enough to auto-skip a dependent job too. A skip only counts as fine
+    # when "full" alone was selected: merge_base is also skipped when
+    # build_base fails, and then base:VERSION was never published.
     needs: [version, merge_base]
     if: |
       always() &&
       needs.version.result == 'success' &&
-      (needs.merge_base.result == 'success' || needs.merge_base.result == 'skipped') &&
+      (needs.merge_base.result == 'success' ||
+        (needs.merge_base.result == 'skipped' && github.event.inputs.container == 'full')) &&
       (github.event.inputs.container == 'all' || github.event.inputs.container == 'full' || github.event.inputs.container == '')
     environment: ${{ github.event_name == 'repository_dispatch' && 'DelayedDeploy' || null }}
     strategy:

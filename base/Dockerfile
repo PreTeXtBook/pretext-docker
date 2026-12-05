@@ -104,8 +104,10 @@ RUN apt-get update \
 # make shell prompt pretty
 RUN echo 'export PS1="\[\e[1;32m\]\u@\h:\[\e[1;34m\]\w \[\e[0m\]\$ "' >> ~/.bashrc
 
-# Set TMPDIR to avoid permission issues on ARM architectures
-ENV TMPDIR=/
+# Temp files go to /tmp. (TMPDIR=/ was once set here to work around a
+# permission problem when arm64 was built under QEMU emulation; arm64 now
+# builds natively, and Ghostscript can't create its scratch files in /.)
+ENV TMPDIR=/tmp
 
 RUN wget -O TinyTex.sh "https://yihui.org/tinytex/install-bin-unix.sh" \
 && bash TinyTex.sh \
